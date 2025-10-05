@@ -23,7 +23,7 @@ class UpsampleOverlap:
         self.previous_chunk: Optional[np.ndarray] = None
         self.resampled_previous_chunk: Optional[np.ndarray] = None
 
-    def get_base64_chunk(self, chunk: bytes) -> str:
+    def get_base64_chunk(self, chunk: bytes, need_resample: bool = True) -> str:
         """
         Processes an incoming audio chunk, upsamples it, and returns the relevant segment as Base64.
 
@@ -51,7 +51,7 @@ class UpsampleOverlap:
         audio_float = audio_int16.astype(np.float32) / 32768.0
 
         # Upsample the current chunk independently first, needed for state and first chunk logic
-        upsampled_current_chunk = resample_poly(audio_float, 48000, 24000)
+        upsampled_current_chunk = resample_poly(audio_float, 48000, 24000) if need_resample else audio_float
 
         if self.previous_chunk is None:
             # First chunk: Output the first half of its upsampled version
@@ -61,7 +61,7 @@ class UpsampleOverlap:
             # Subsequent chunks: Combine previous float chunk with current float chunk
             combined = np.concatenate((self.previous_chunk, audio_float))
             # Upsample the combined chunk
-            up = resample_poly(combined, 48000, 24000)
+            up = resample_poly(combined, 48000, 24000) if need_resample else combined
 
             # Calculate lengths and indices for extracting the middle part
             # Ensure self.resampled_previous_chunk is not None (shouldn't happen here due to outer if)

@@ -75,7 +75,7 @@ function flushRemainder() {
 
 function initAudioContext() {
   if (!audioContext) {
-    audioContext = new AudioContext();
+    audioContext = new AudioContext({ sampleRate: 24000 });
   }
 }
 
@@ -87,6 +87,26 @@ function base64ToInt16Array(b64) {
     view[i] = raw.charCodeAt(i);
   }
   return new Int16Array(buf);
+}
+
+function base64ToInt32Array(b64) {
+  const raw = atob(b64);
+  const buf = new ArrayBuffer(raw.length);
+  const view = new Uint8Array(buf);
+  for (let i = 0; i < raw.length; i++) {
+    view[i] = raw.charCodeAt(i);
+  }
+  return new Float32Array(buf);
+}
+
+
+function int16ToFloat32Array(int16Array) {
+  const float32Array = new Float32Array(int16Array.length);
+  for (let i = 0; i < int16Array.length; i++) {
+    float32Array[i] = int16Array[i] / 32767;
+  }
+
+  return float32Array;
 }
 
 async function startRawPcmCapture() {

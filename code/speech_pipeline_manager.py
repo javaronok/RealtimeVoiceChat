@@ -10,7 +10,7 @@ import sys
 from audio_module import AudioProcessor
 from text_similarity import TextSimilarity
 from text_context import TextContext
-from llm_module import LLM
+from mt_module import LLM
 from colors import Colors
 
 # (Logging setup)
